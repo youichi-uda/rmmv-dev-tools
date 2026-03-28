@@ -39,11 +39,11 @@ export const messages: Record<string, string> = {
   'debugger.created': 'Created launch.json with RMMV debug configurations.',
   'debugger.restoredPort': 'RMMV Dev Tools: Restored debug port in package.json (MV editor had overwritten it).',
   'debugger.updated': 'Updated runtimeExecutable in launch.json.',
-  'debugger.nwExeNotFound': 'nw.exe not found in configured path: {0}. Please select the correct RPG Maker MV install folder.',
-  'debugger.nwExeNotFoundSelected': 'nw.exe not found in: {0}. Select the RPG Maker MV install folder (e.g. C:\\Program Files\\KADOKAWA\\RPGMV) — not the game project folder.',
+  'debugger.nwExeNotFound': 'NW.js executable not found in configured path: {0}. Please select the correct RPG Maker MV install folder.',
+  'debugger.nwExeNotFoundSelected': 'NW.js executable not found in: {0}. Select the RPG Maker MV install folder (e.g. C:\\Program Files\\KADOKAWA\\RPGMV) — not the game project folder.',
   'debugger.selectInstallFolder': 'Select',
   'debugger.selectInstallFolderTitle': 'Select RPG Maker MV install folder (e.g. C:\\Program Files\\KADOKAWA\\RPGMV)',
-  'debugger.selectInstallFolderPrompt': 'Game.exe was not found in the project. Please select the RPG Maker MV install folder containing nwjs-win/nw.exe.',
+  'debugger.selectInstallFolderPrompt': 'Game executable was not found in the project. Please select the RPG Maker MV install folder.',
 
   // ── debugger/setup.ts (release) ────────────────────────────────────────
   'release.noPackageJson': 'No package.json found in the project.',

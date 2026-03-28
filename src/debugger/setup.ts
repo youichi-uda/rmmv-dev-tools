@@ -14,12 +14,17 @@ let suppressRestoreUntil = 0;
  * or the MV editor install folder contains nw.exe directly.
  */
 export async function resolveNwExePath(projectRoot?: string): Promise<string | undefined> {
-  // First, check project root for Game.exe or nw.exe (MV project structure)
+  // First, check project root for Game.exe / nw.exe / Game.app (MV project structure)
   if (projectRoot) {
-    const candidates = [
-      path.join(projectRoot, 'Game.exe'),
-      path.join(projectRoot, 'nw.exe'),
-    ];
+    const candidates = process.platform === 'darwin'
+      ? [
+          path.join(projectRoot, 'Game.app', 'Contents', 'MacOS', 'nwjs'),
+          path.join(projectRoot, 'Game.app'),
+        ]
+      : [
+          path.join(projectRoot, 'Game.exe'),
+          path.join(projectRoot, 'nw.exe'),
+        ];
     for (const candidate of candidates) {
       if (fs.existsSync(candidate)) {
         return candidate;
@@ -68,17 +73,25 @@ export async function resolveNwExePath(projectRoot?: string): Promise<string | u
 }
 
 /**
- * Searches for nw.exe in common MV locations within a folder.
+ * Searches for NW.js executable in common MV locations within a folder.
+ * Checks platform-appropriate paths (macOS .app bundles vs Windows .exe).
  */
 function findNwExe(folder: string): string | undefined {
-  const candidates = [
-    path.join(folder, 'nw.exe'),
-    path.join(folder, 'Game.exe'),
-    path.join(folder, 'nwjs-win-test', 'game.exe'),  // MV testplay (no embedded package.json)
-    path.join(folder, 'nwjs-win-test', 'nw.exe'),
-    path.join(folder, 'nwjs-win', 'nw.exe'),
-    path.join(folder, 'nwjs-win', 'Game.exe'),        // Deploy-only (has embedded www/ structure)
-  ];
+  const candidates = process.platform === 'darwin'
+    ? [
+        path.join(folder, 'nwjs.app', 'Contents', 'MacOS', 'nwjs'),
+        path.join(folder, 'Game.app', 'Contents', 'MacOS', 'nwjs'),
+        path.join(folder, 'nwjs-mac-test', 'nwjs.app', 'Contents', 'MacOS', 'nwjs'),
+        path.join(folder, 'nwjs-mac', 'nwjs.app', 'Contents', 'MacOS', 'nwjs'),
+      ]
+    : [
+        path.join(folder, 'nw.exe'),
+        path.join(folder, 'Game.exe'),
+        path.join(folder, 'nwjs-win-test', 'game.exe'),  // MV testplay (no embedded package.json)
+        path.join(folder, 'nwjs-win-test', 'nw.exe'),
+        path.join(folder, 'nwjs-win', 'nw.exe'),
+        path.join(folder, 'nwjs-win', 'Game.exe'),        // Deploy-only (has embedded www/ structure)
+      ];
   for (const candidate of candidates) {
     if (fs.existsSync(candidate)) {
       return candidate;
