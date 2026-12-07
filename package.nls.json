@@ -35,5 +35,9 @@
   "viewsWelcome.gameState": "Game not connected\n\nPlease start testplay on port 9222.\n[Toggle Scene Reload](command:rmmv.toggleSceneReload)\n[Show Console](command:rmmv.showConsole)",
   "submenu.editor": "RMMV",
   "submenu.explorer": "RMMV",
-  "config.rmmvInstallPath.description": "Path to RPG Maker MV installation folder. Used for F5 debug launch. Example: `C:\\Program Files\\KADOKAWA\\RPGMV`"
+  "config.rmmvInstallPath.description": "Path to RPG Maker MV installation folder. Used for F5 debug launch. Example: `C:\\Program Files\\KADOKAWA\\RPGMV`",
+  "command.typeCheckTypeScript": "RMMV: Type Check TypeScript (tsc)",
+  "config.typescript.builder.description": "Builder used by TypeScript auto-build. `tsc` compiles with full type checking. `esbuild` only strips types and is much faster; run **RMMV: Type Check TypeScript (tsc)** when you want a type check (e.g. before committing). Output layout (`rootDir` → `outDir`, `.js.map`) follows your `tsconfig.json`. Uses the project's own `node_modules/esbuild` if installed, otherwise the esbuild (WebAssembly) bundled with the extension.",
+  "config.typescript.builder.tsc": "tsc — full type check on every build (default)",
+  "config.typescript.builder.esbuild": "esbuild — fast transpile without type check"
 }

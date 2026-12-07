@@ -174,6 +174,11 @@
         "command": "rmmv.toggleTypeScriptBuild",
         "title": "%command.toggleTypeScriptBuild%",
         "icon": "$(tools)"
+      },
+      {
+        "command": "rmmv.typeCheckTypeScript",
+        "title": "%command.typeCheckTypeScript%",
+        "icon": "$(checklist)"
       }
     ],
     "snippets": [
@@ -357,6 +362,19 @@
           "type": "string",
           "default": "",
           "markdownDescription": "%config.rmmvInstallPath.description%"
+        },
+        "rmmv.typescript.builder": {
+          "type": "string",
+          "enum": [
+            "tsc",
+            "esbuild"
+          ],
+          "enumDescriptions": [
+            "%config.typescript.builder.tsc%",
+            "%config.typescript.builder.esbuild%"
+          ],
+          "default": "tsc",
+          "markdownDescription": "%config.typescript.builder.description%"
         }
       }
     },
@@ -443,5 +461,8 @@
     "@types/vscode": "^1.75.0",
     "typescript": "^5.3.0",
     "vitest": "^4.1.0"
+  },
+  "dependencies": {
+    "esbuild-wasm": "0.28.2"
   }
 }
