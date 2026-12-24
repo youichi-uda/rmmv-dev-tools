@@ -10,3 +10,4 @@ docs/**
 images/icon.svg
 vitest.config.ts
 x-post-*.txt
+MANUAL_TEST_PLAN.md
