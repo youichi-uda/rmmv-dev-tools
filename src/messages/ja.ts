@@ -38,6 +38,7 @@ export const messages: Record<string, string> = {
   'debugger.addedToExisting': '既存のlaunch.jsonにRMMVデバッグ設定を追加しました。',
   'debugger.created': 'RMMVデバッグ設定付きのlaunch.jsonを作成しました。',
   'debugger.restoredPort': 'RMMV Dev Tools: package.jsonのデバッグポートを復元しました（MVエディタによる上書きを検出）。',
+  'debugger.unreadable': 'launch.jsonを読み取れないため、変更していません: {0}',
   'debugger.updated': 'launch.jsonのruntimeExecutableを更新しました。',
   'debugger.nwExeNotFound': '設定されたパスにNW.js実行ファイルが見つかりません: {0}。正しいRPGツクールMVのインストールフォルダを選択してください。',
   'debugger.nwExeNotFoundSelected': '選択されたフォルダにNW.js実行ファイルが見つかりません: {0}。ゲームプロジェクトではなく、RPGツクールMVのインストールフォルダ（例: C:\\Program Files\\KADOKAWA\\RPGMV）を選択してください。',

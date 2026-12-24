@@ -38,6 +38,7 @@ export const messages: Record<string, string> = {
   'debugger.addedToExisting': 'Added RMMV debug configurations to existing launch.json.',
   'debugger.created': 'Created launch.json with RMMV debug configurations.',
   'debugger.restoredPort': 'RMMV Dev Tools: Restored debug port in package.json (MV editor had overwritten it).',
+  'debugger.unreadable': 'launch.json was not changed, because it cannot be read: {0}',
   'debugger.updated': 'Updated runtimeExecutable in launch.json.',
   'debugger.nwExeNotFound': 'NW.js executable not found in configured path: {0}. Please select the correct RPG Maker MV install folder.',
   'debugger.nwExeNotFoundSelected': 'NW.js executable not found in: {0}. Select the RPG Maker MV install folder (e.g. C:\\Program Files\\KADOKAWA\\RPGMV) — not the game project folder.',
