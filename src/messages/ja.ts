@@ -37,7 +37,7 @@ export const messages: Record<string, string> = {
   'debugger.alreadyExists': 'RMMVデバッガー設定はlaunch.jsonに既に存在します。',
   'debugger.addedToExisting': '既存のlaunch.jsonにRMMVデバッグ設定を追加しました。',
   'debugger.created': 'RMMVデバッグ設定付きのlaunch.jsonを作成しました。',
-  'debugger.portInPackageJson': 'RMMV Dev Tools: このプロジェクトのpackage.jsonに、旧バージョンのデバッグ設定（--remote-debugging-port）が残っています。これはデバッグ時にのみ使われ、書き出したゲームには影響しません。削除できます。',
+  'debugger.portInPackageJson': 'RMMV Dev Tools: このプロジェクトのpackage.jsonに、旧バージョンのデバッグ設定（--remote-debugging-port）が残っています。RPG ツクール MV で書き出した Mac 用のゲームには引き継がれます（Windows・Linux 用には影響しません）。書き出す前に削除してください。',
   'debugger.portInPackageJson.remove': '削除する',
   'debugger.unreadable': 'launch.jsonを読み取れないため、変更していません: {0}',
   'debugger.updated': 'launch.jsonのruntimeExecutableを更新しました。',

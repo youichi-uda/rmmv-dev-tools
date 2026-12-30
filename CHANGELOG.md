@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.12] - 2026-12-30
+
+### Changed
+
+- Corrected the notice and README about the old debug setting: a macOS build exported from RPG Maker MV can still contain it. Windows and Linux builds are not affected.
+- If you released a macOS version of a game and used "Setup Debugger" of version 1.1.10 or earlier on it, remove the setting ("Remove it" or "Prepare for Release"), then export the macOS version again and replace the released one.
+
 ## [1.1.11] - 2026-12-30
 
 ### Changed

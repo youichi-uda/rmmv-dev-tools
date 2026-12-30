@@ -207,8 +207,8 @@ function stripDebugPort(root: string): 'removed' | 'absent' | 'nopkg' | 'error' 
 
 /**
  * Setup does not change the project's package.json. If an older version left a
- * debug setting there, offer to remove it now; it is used only while debugging
- * and does not belong in the project.
+ * debug setting there, offer to remove it now; a leftover port is carried into a macOS
+ * build exported from RPG Maker MV, so it does not belong in the project.
  */
 async function warnIfDebugPortInPackageJson(root: string): Promise<void> {
   const pkgPath = path.join(root, 'package.json');

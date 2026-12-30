@@ -37,7 +37,7 @@ export const messages: Record<string, string> = {
   'debugger.alreadyExists': 'RMMV debugger configuration already exists in launch.json.',
   'debugger.addedToExisting': 'Added RMMV debug configurations to existing launch.json.',
   'debugger.created': 'Created launch.json with RMMV debug configurations.',
-  'debugger.portInPackageJson': 'RMMV Dev Tools: This project\'s package.json has a leftover debug setting (--remote-debugging-port) from an older version. It is used only while you debug, not in your exported game. You can remove it.',
+  'debugger.portInPackageJson': 'RMMV Dev Tools: This project\'s package.json has a leftover debug setting (--remote-debugging-port) from an older version. It would be included in a macOS build you export from RPG Maker MV; Windows and Linux builds are not affected. Remove it before you export.',
   'debugger.portInPackageJson.remove': 'Remove it',
   'debugger.unreadable': 'launch.json was not changed, because it cannot be read: {0}',
   'debugger.updated': 'Updated runtimeExecutable in launch.json.',
