@@ -4,11 +4,6 @@ import * as fs from 'fs';
 import { t } from '../i18n';
 import { addJsoncItems, parseJsonc, setJsonc } from '../util/jsonc';
 
-const CHROMIUM_ARGS = '--remote-debugging-port=9222';
-
-/** Suppress watcher restore after intentional removal (prepareRelease). */
-let suppressRestoreUntil = 0;
-
 /**
  * Resolves the nw.exe / Game.exe path for MV.
  * MV projects typically have Game.exe in the project root,
@@ -137,7 +132,7 @@ export async function setupDebugger(workspaceFolder: vscode.WorkspaceFolder): Pr
     if (at >= 0) {
       fs.writeFileSync(launchPath, setJsonc(launchText, ['configurations', at, 'runtimeExecutable'], nwExePath), 'utf-8');
       vscode.window.showInformationMessage(t('debugger.updated'));
-      ensureChromiumArgs(root);
+      await warnIfDebugPortInPackageJson(root);
       return;
     }
   }
@@ -172,137 +167,132 @@ export async function setupDebugger(workspaceFolder: vscode.WorkspaceFolder): Pr
       return;
     }
     vscode.window.showInformationMessage(t('debugger.addedToExisting'));
-    ensureChromiumArgs(root);
+    await warnIfDebugPortInPackageJson(root);
     return;
   }
 
   fs.writeFileSync(launchPath, JSON.stringify(launchConfig, null, 2), 'utf-8');
   vscode.window.showInformationMessage(t('debugger.created'));
-  ensureChromiumArgs(root);
+  await warnIfDebugPortInPackageJson(root);
 }
 
 /**
- * Ensures package.json has the chromium-args for remote debugging.
+ * The debug port is passed when the runtime is launched, so setup never writes
+ * it into the project's package.json; it is used only while debugging.
+ * This strips any leftover that the debugger setup of an older version wrote
+ * there. Shared by "Prepare for Release" and the one-click fix offered at setup.
  */
-function ensureChromiumArgs(root: string): void {
+function stripDebugPort(root: string): 'removed' | 'absent' | 'nopkg' | 'error' {
   const pkgPath = path.join(root, 'package.json');
-  if (!fs.existsSync(pkgPath)) return;
-
-  try {
-    const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf-8'));
-
-    // MV's package.json has chromium-args at the top level
-    const currentArgs: string = pkg['chromium-args'] || '';
-    if (!currentArgs.includes('remote-debugging-port')) {
-      pkg['chromium-args'] = currentArgs
-        ? `${currentArgs} ${CHROMIUM_ARGS}`
-        : CHROMIUM_ARGS;
-      fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2), 'utf-8');
-    }
-  } catch {
-    // Not a JSON file or can't parse
-  }
-}
-
-/**
- * Removes chromium-args (remote-debugging-port) from package.json
- * to prepare the project for release/distribution.
- */
-export async function prepareRelease(workspaceFolder: vscode.WorkspaceFolder): Promise<void> {
-  const root = workspaceFolder.uri.fsPath;
-  const pkgPath = path.join(root, 'package.json');
-
-  if (!fs.existsSync(pkgPath)) {
-    vscode.window.showWarningMessage(t('release.noPackageJson'));
-    return;
-  }
-
+  if (!fs.existsSync(pkgPath)) return 'nopkg';
   try {
     const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf-8'));
     const currentArgs: string = pkg['chromium-args'] || '';
-
-    if (!currentArgs.includes('remote-debugging-port')) {
-      vscode.window.showInformationMessage(t('release.alreadyClean'));
-      return;
-    }
-
-    // Remove the remote-debugging-port arg
+    if (!currentArgs.includes('remote-debugging-port')) return 'absent';
     const cleaned = currentArgs
       .replace(/--remote-debugging-port=\d+/g, '')
       .replace(/\s+/g, ' ')
       .trim();
-
     if (cleaned) {
       pkg['chromium-args'] = cleaned;
     } else {
       delete pkg['chromium-args'];
     }
-
-    suppressRestoreUntil = Date.now() + 3000; // suppress watcher for 3s
     fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2), 'utf-8');
-    vscode.window.showInformationMessage(t('release.done'));
+    return 'removed';
   } catch {
-    vscode.window.showErrorMessage(t('release.error'));
+    return 'error';
   }
 }
 
 /**
- * Watches the project's package.json and re-injects chromium-args
- * when RPG Maker MV editor overwrites it.
+ * Setup does not change the project's package.json. If an older version left a
+ * debug setting there, offer to remove it now; it is used only while debugging
+ * and does not belong in the project.
  */
-export function watchPackageJson(
-  context: vscode.ExtensionContext,
-  workspaceFolder: vscode.WorkspaceFolder
-): void {
-  const root = workspaceFolder.uri.fsPath;
+async function warnIfDebugPortInPackageJson(root: string): Promise<void> {
   const pkgPath = path.join(root, 'package.json');
   if (!fs.existsSync(pkgPath)) return;
-
-  // Only watch if we've previously set up debugging
-  const launchPath = path.join(root, '.vscode', 'launch.json');
-  if (!fs.existsSync(launchPath)) return;
-
+  let present = false;
   try {
-    const launch = parseJsonc(fs.readFileSync(launchPath, 'utf-8')) as { configurations?: { type?: string; name?: string }[] };
-    const hasNwjs = launch.configurations?.some(
-      (c: { type?: string; name?: string }) =>
-        (c.type === 'chrome' || c.type === 'nwjs' || c.type === 'rmmv') && c.name?.includes('RMMV')
-    );
-    if (!hasNwjs) return;
+    const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf-8'));
+    present = String(pkg['chromium-args'] || '').includes('remote-debugging-port');
   } catch {
     return;
   }
+  if (!present) return;
+  const removeLabel = t('debugger.portInPackageJson.remove');
+  const choice = await vscode.window.showWarningMessage(t('debugger.portInPackageJson'), removeLabel);
+  if (choice === removeLabel) {
+    vscode.window.showInformationMessage(
+      stripDebugPort(root) === 'removed' ? t('release.done') : t('release.error')
+    );
+  }
+}
 
-  const watcher = vscode.workspace.createFileSystemWatcher(
-    new vscode.RelativePattern(workspaceFolder, 'package.json')
-  );
+/**
+ * On project open: if an older version left the debug setting in package.json
+ * AND this project has a debugger config this extension created, offer to remove
+ * it once — so people who only updated the extension (without re-running setup)
+ * still find out. Shown at most once per project per version; the user's own
+ * arguments are kept (only the debug port is removed).
+ */
+export async function warnLeftoverDebugPortOnOpen(
+  context: vscode.ExtensionContext,
+  workspaceFolder: vscode.WorkspaceFolder
+): Promise<void> {
+  const root = workspaceFolder.uri.fsPath;
+  const launchPath = path.join(root, '.vscode', 'launch.json');
+  if (!fs.existsSync(launchPath)) return;
+  let ours = false;
+  try {
+    const launch = parseJsonc(fs.readFileSync(launchPath, 'utf-8')) as { configurations?: { type?: string; name?: string }[] };
+    ours = (launch.configurations ?? []).some(
+      c => (c.type === 'rmmv' || c.type === 'chrome' || c.type === 'nwjs') && typeof c.name === 'string' && c.name.includes('RMMV')
+    );
+  } catch {
+    return;
+  }
+  if (!ours) return;
+  const pkgPath = path.join(root, 'package.json');
+  if (!fs.existsSync(pkgPath)) return;
+  let present = false;
+  try {
+    const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf-8'));
+    present = String(pkg['chromium-args'] || '').includes('remote-debugging-port');
+  } catch {
+    return;
+  }
+  if (!present) return;
+  // Show at most once per project per extension version.
+  const version = context.extension?.packageJSON?.version ?? '';
+  const key = `debugPortNotice:${version}:${root}`;
+  if (context.globalState.get(key)) return;
+  try { await context.globalState.update(key, true); } catch { /* best-effort: avoid an unhandled rejection */ }
+  const removeLabel = t('debugger.portInPackageJson.remove');
+  const choice = await vscode.window.showWarningMessage(t('debugger.portInPackageJson'), removeLabel);
+  if (choice === removeLabel) {
+    vscode.window.showInformationMessage(
+      stripDebugPort(root) === 'removed' ? t('release.done') : t('release.error')
+    );
+  }
+}
 
-  let debounceTimer: ReturnType<typeof setTimeout> | undefined;
-
-  const onPackageJsonChange = () => {
-    // Debounce — MV may write multiple times
-    if (debounceTimer) clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(() => {
-      if (Date.now() < suppressRestoreUntil) return;
-      try {
-        const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf-8'));
-        const currentArgs: string = pkg['chromium-args'] || '';
-        if (!currentArgs.includes('remote-debugging-port')) {
-          pkg['chromium-args'] = currentArgs
-            ? `${currentArgs} ${CHROMIUM_ARGS}`
-            : CHROMIUM_ARGS;
-          fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2), 'utf-8');
-          vscode.window.showInformationMessage(
-            t('debugger.restoredPort')
-          );
-        }
-      } catch {
-        // Ignore parse errors during write
-      }
-    }, 500);
-  };
-
-  watcher.onDidChange(onPackageJsonChange);
-  watcher.onDidCreate(onPackageJsonChange);
-  context.subscriptions.push(watcher);
+/**
+ * Removes the debug setting from package.json to prepare the project for release.
+ */
+export async function prepareRelease(workspaceFolder: vscode.WorkspaceFolder): Promise<void> {
+  switch (stripDebugPort(workspaceFolder.uri.fsPath)) {
+    case 'nopkg':
+      vscode.window.showWarningMessage(t('release.noPackageJson'));
+      break;
+    case 'absent':
+      vscode.window.showInformationMessage(t('release.alreadyClean'));
+      break;
+    case 'removed':
+      vscode.window.showInformationMessage(t('release.done'));
+      break;
+    default:
+      vscode.window.showErrorMessage(t('release.error'));
+  }
 }

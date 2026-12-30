@@ -3,7 +3,7 @@ import { RmmvCompletionProvider } from './annotation/completionProvider';
 import { RmmvHoverProvider } from './annotation/hoverProvider';
 import { createValidator } from './annotation/validator';
 import { promptIntelliSenseSetup, setupIntelliSense } from './intellisense/setup';
-import { setupDebugger, watchPackageJson, prepareRelease } from './debugger/setup';
+import { setupDebugger, prepareRelease, warnLeftoverDebugPortOnOpen } from './debugger/setup';
 import { RmmvDebugAdapterFactory, RmmvDebugConfigProvider } from './debugger/adapter';
 import { generatePluginTemplate } from './template/generator';
 import { activate as activateDataHover } from './datalink/hover';
@@ -88,14 +88,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       if (folder) await prepareRelease(folder);
     })
   );
-
-  // Watch package.json for MV editor overwrites (all workspace folders)
-  const folders = vscode.workspace.workspaceFolders;
-  if (folders) {
-    for (const folder of folders) {
-      watchPackageJson(context, folder);
-    }
-  }
 
   // Debug Adapter for direct CDP attachment (bypasses js-debug Target.attachToBrowserTarget)
   context.subscriptions.push(
@@ -186,6 +178,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   // Prompt IntelliSense setup on activation
   promptIntelliSenseSetup(context);
+
+  // On open: nudge projects that still carry a leftover debug setting from an older version
+  for (const folder of vscode.workspace.workspaceFolders ?? []) {
+    void warnLeftoverDebugPortOnOpen(context, folder);
+  }
 
   console.log('RMMV Dev Tools activated');
 }

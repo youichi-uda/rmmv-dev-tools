@@ -121,7 +121,9 @@ export class RmmvDebugSession {
     this.pathMapper = new PathMapper(webRoot);
     this.subscribeCdpEvents();
 
-    this.gameProcess = child_process.spawn(runtimeExecutable, [webRoot], {
+    // Pass the debug port on the command line, so it is used only while
+    // debugging and never has to be written into the project's package.json.
+    this.gameProcess = child_process.spawn(runtimeExecutable, [webRoot, `--remote-debugging-port=${port}`], {
       cwd: webRoot,
       detached: true,
       stdio: 'ignore',

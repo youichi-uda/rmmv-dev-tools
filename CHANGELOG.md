@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.11] - 2026-12-30
+
+### Changed
+
+- Changed how the debugger is configured. Updating is recommended.
+- The debug setting is no longer written into your project's `package.json`; it is used only while you debug. If an older version left one there, Dev Tools offers to remove it (with one click) when you open the project or set up the debugger, and "Prepare for Release" removes it as well. Your own arguments are kept.
+
 ## [1.1.10] - 2026-12-25
 
 ### Fixed

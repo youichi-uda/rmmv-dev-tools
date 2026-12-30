@@ -87,7 +87,7 @@ Activate with a Gumroad license key. No subscription. Works offline.
 
 ## Releasing Your Game
 
-> **Important:** Before distributing your game, run `RMMV: Prepare for Release` from the Command Palette (or the sidebar). This removes the debug port (`--remote-debugging-port`) from `package.json` so your released game doesn't expose a debugging endpoint to players.
+> **Note:** The debug port (`--remote-debugging-port`) is used only while you debug from VS Code; RPG Maker's deployment does not carry it into your exported game. Older versions of Dev Tools wrote it into the project's `package.json` — if yours still has one, run `RMMV: Prepare for Release` (Command Palette or sidebar) to remove it. Your own arguments are kept.
 
 ## Getting Started
 
